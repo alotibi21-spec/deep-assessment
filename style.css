@@ -131,3 +131,6 @@ footer{text-align:center;font-size:.8rem;color:var(--gray);padding:12px 10px 22p
 .preview{background:#fff;border-radius:12px;padding:18px;border:1px solid #d3e0f0;max-height:none}
 
 .demo.imp{background:#e9f8f0;border-color:#9bd6b6;color:#155e3d}
+
+.credit.team{margin-top:6px}
+.rep .rcredit.team{margin-top:4px;border-top:0;padding-top:0}

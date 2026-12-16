@@ -18,7 +18,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.info){S=defState();initGrade(S.grade);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تعذر الحفظ على الجهاز، المساحة ممتلئة')}}
-function subjList(){return S.grade==='g3'?['الرياضيات','القراءة']:SUBJ_ALL;}
+function subjList(){const base=S.grade==='g3'?['الرياضيات','القراءة']:SUBJ_ALL.slice();Object.keys(S.subjects||{}).forEach(s=>{const d=S.subjects[s];if(!base.includes(s)&&d&&d.students&&d.students.length)base.push(s)});return base;}
 function gradeName(){return S.grade==='other'?(S.info.otherGrade||'صف آخر'):GRADES[S.grade];}
 function bank(sub){const b=(window.BANKS||{})[S.grade];return b&&b[sub]?b[sub]:[];}
 function fromBank(sub){return bank(sub).map((x,i)=>({q:'س'+(i+1),name:x.name,domain:x.domain,max:Number(x.max)||1,text:x.text||x.outcome||''}));}
@@ -103,6 +103,7 @@ function renderCtx(){const on=['inds','data','ana','stu','cls','plan'].includes(
  const A=analyze(S.current);const cl=A?A.classes:[];if(S.cls&&!cl.includes(S.cls))S.cls='';
  $('#clsFilter').innerHTML='<option value="">جميع الفصول</option>'+cl.map(c=>'<option'+(c===S.cls?' selected':'')+'>'+esc(c)+'</option>').join('');
  $('#clsFilter').parentElement.classList.toggle('hidden',['inds','data','cls','plan'].includes(view));
+ const ib=$('#impBar'),ii=S.importInfo;ib.classList.toggle('on',!!ii&&view!=='home');if(ii)ib.innerHTML='✅ تم استيراد ملف تحليل المؤشرات تلقائيًا: '+ii.summary.map(x=>x.sub+' ('+nf(x.n,0)+' طالب، '+nf(x.q,0)+' سؤال، '+nf(x.u,0)+' مؤشر)').join('، ')+(ii.grades.length?' — '+esc(ii.grades.join('، ')):'')+'<br><span style="font-weight:500">اعتُمدت مؤشرات الملف نفسه ومجالاته.</span>';
  $('#demoBar').classList.toggle('on',view==='sum'||view==='rep'?subjList().some(s=>S.subjects[s]&&S.subjects[s].demo):!!cur().demo);
  $('#hdrSchool').textContent=(S.info.school?S.info.school+' — ':'')+gradeName();}
 
@@ -117,7 +118,7 @@ function renderInds(){const d=cur();$('#indBody').innerHTML=d.indicators.map((x,
 
 function renderData(){const d=cur();const A=analyze(S.current);
  if(!d.students.length){$('#dataInfo').innerHTML='<p class="muted">لم تُرصد درجات لمادة '+S.current+' بعد.</p>';$('#dataTable').innerHTML='';return;}
- let w='';if(A.emptyCells)w+='<div class="warn">يوجد '+nf(A.emptyCells,0)+' خلية فارغة لطلاب حاضرين، واحتُسبت صفرًا. راجعها في ملفك إن لزم.</div>';if(A.over)w+='<div class="warn">يوجد '+nf(A.over,0)+' درجة أعلى من الدرجة القصوى للسؤال، واعتُمدت الدرجة القصوى بدلًا منها.</div>';if(A.unrec)w+='<div class="warn">'+nf(A.unrec,0)+' طالب بلا أي درجة، وعوملوا كغير مرصودين ولم يدخلوا في المتوسطات.</div>';
+ let w='';if(A.emptyCells)w+='<div class="warn">يوجد '+nf(A.emptyCells,0)+' خلية فارغة لطلاب حاضرين، واحتُسبت صفرًا. راجعها في ملفك إن لزم.</div>';if(A.over)w+='<div class="warn">يوجد '+nf(A.over,0)+' درجة أعلى من الدرجة القصوى للسؤال، واعتُمدت الدرجة القصوى بدلًا منها.</div>';if(A.unrec)w+='<div class="warn">'+nf(A.unrec,0)+' طالب بلا أي درجة، وعوملوا كغير مرصودين ولم يدخلوا في المتوسطات.</div>';(d.notes||[]).forEach(n=>w+='<div class="warn">'+esc(n)+'</div>');
  $('#dataInfo').innerHTML='<div class="okmsg">تم رصد '+nf(d.students.length,0)+' طالب في '+nf(A.classes.length,0)+(A.classes.length>2&&A.classes.length<11?' فصول':' فصل')+'، منهم '+nf(A.present,0)+' حاضر و'+nf(A.absent,0)+' غائب.</div>'+w;
  const show=d.students.slice(0,400);
  $('#dataTable').innerHTML='<table><thead><tr><th>م</th><th>رقم الطالب</th><th>اسم الطالب</th><th>الفصل</th><th>الحالة</th>'+d.indicators.map(x=>'<th title="'+esc(x.name)+'">'+esc(x.q||'')+'</th>').join('')+'</tr></thead><tbody>'+show.map((s,i)=>'<tr><td>'+nf(i+1,0)+'</td><td>'+esc(s.id||'')+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.cls||'')+'</td><td>'+esc(s.status||'حاضر')+'</td>'+d.indicators.map((x,j)=>{const v=s.scores[j];return '<td>'+(v==null||v===''?'<span class="muted">·</span>':nf(v,2))+'</td>'}).join('')+'</tr>').join('')+'</tbody></table>';}
@@ -165,7 +166,84 @@ const AR='٠١٢٣٤٥٦٧٨٩';
 function normNum(v){if(v==null)return null;if(typeof v==='number')return isFinite(v)?v:null;let s=String(v).trim();if(!s)return null;s=s.replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace('٫','.').replace(',','.').replace('%','');if(/^(صح|✓|✔|نعم)$/.test(s))return 'FULL';if(/^(خطأ|خطا|✗|✘|×|لا)$/.test(s))return 0;const n=Number(s);return isNaN(n)?undefined:n;}
 function hdrStr(v){return String(v==null?'':v).replace(/\s+/g,' ').trim();}
 let MAP=null;
-function readFile(f){if(!f)return;const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});prepMap(wb,f.name)}catch(err){console.warn(err);toast('تعذرت قراءة الملف، تأكد أنه ملف إكسل أو ملف نصي صالح')}};r.readAsArrayBuffer(f);}
+
+/* ===== التعرّف التلقائي على ملف تحليل المؤشرات (أوراق مؤشرات_ ودرجات_) ===== */
+const SUBJ_ORDER=['الرياضيات','القراءة','العلوم'];
+const SUMMARY_ROW=/^(مجموع|متوسط|نسبة|عدد|ترتيب|تجميع)/;
+function wbAoa(wb,name){const ws=wb.Sheets[name];return ws?XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true,blankrows:true}):[];}
+function isWorkbookFormat(wb){const n=wb.SheetNames||[];return n.some(x=>/^درجات[_\s]/.test(x.trim()))&&n.some(x=>/^مؤشرات[_\s]/.test(x.trim()));}
+function findHdr(aoa,pred,lim){for(let r=0;r<Math.min(lim||40,aoa.length);r++){const row=(aoa[r]||[]).map(hdrStr);if(pred(row))return r;}return -1;}
+function readIndSheet(wb,name){const aoa=wbAoa(wb,name);const hr=findHdr(aoa,row=>row.includes('المؤشر')&&row.some(c=>/رقم السؤال/.test(c)));
+ if(hr<0)return [];const H=aoa[hr].map(hdrStr);const col=(re,d)=>{const i=H.findIndex(h=>re.test(h));return i<0?d:i;};
+ const cq=col(/رقم السؤال/,1),cn=col(/^المؤشر$/,2),co=col(/ناتج التعلم/,3),cd=col(/المجال/,4),cm=col(/الدرجة القصوى/,5);
+ const out=[];for(let r=hr+1;r<aoa.length;r++){const row=aoa[r]||[];const q=hdrStr(row[cq]);if(SUMMARY_ROW.test(hdrStr(row[0]))||SUMMARY_ROW.test(q))break;
+  const nm=hdrStr(row[cn]);const mx=normNum(row[cm]);
+  out.push({q:q||('س'+(out.length+1)),name:nm,outcome:hdrStr(row[co]),domain:hdrStr(row[cd]),max:typeof mx==='number'&&mx>0?mx:1});
+  if(out.length>=60)break;}
+ while(out.length&&!out[out.length-1].name)out.pop();
+ return out;}
+function readGradeSheet(wb,name,indRows){const aoa=wbAoa(wb,name);
+ const hr=findHdr(aoa,row=>row.some(c=>/^اسم الطالب$/.test(c))&&row.some(c=>/^الحالة$/.test(c)),40);if(hr<0)return null;
+ const H=aoa[hr].map(hdrStr);const cN=H.findIndex(h=>/^اسم الطالب$/.test(h)),cI=H.findIndex(h=>/رقم الطالب/.test(h)),cG=H.findIndex(h=>/^الصف$/.test(h)),cC=H.findIndex(h=>/^الفصل$/.test(h)),cS=H.findIndex(h=>/^الحالة$/.test(h));
+ let cEnd=H.findIndex((h,i)=>i>cS&&/مجموع الطالب|^المجموع/.test(h));if(cEnd<0)cEnd=cS+1+40;
+ const qStart=cS+1;const nCols=cEnd-qStart;
+ let last=-1;for(let k=0;k<nCols;k++){const hasInd=indRows[k]&&indRows[k].name;let hasScore=false;for(let r=hr+1;r<aoa.length;r++){const row=aoa[r]||[];if(SUMMARY_ROW.test(hdrStr(row[0])))break;if(!hdrStr(row[cN]))continue;const v=normNum(row[qStart+k]);if(v!=null&&v!==undefined){hasScore=true;break;}}
+  if(hasInd||hasScore)last=k;}
+ let lastInd=-1;indRows.forEach((x,k)=>{if(x.name&&k<nCols)lastInd=k;});
+ const ignored=[];if(lastInd>=0&&last>lastInd){for(let k=lastInd+1;k<=last;k++)ignored.push(k+1);last=lastInd;}
+ const students=[];const grades=new Set();
+ for(let r=hr+1;r<aoa.length;r++){const row=aoa[r]||[];if(SUMMARY_ROW.test(hdrStr(row[0])))break;const nm=hdrStr(row[cN]);if(!nm)continue;
+  const g=cG>=0?hdrStr(row[cG]):'',c=cC>=0?hdrStr(row[cC]):'';if(g)grades.add(g);
+  const sv=cS>=0?hdrStr(row[cS]):'';const status=/غائب/.test(sv)?'غائب':'حاضر';
+  students.push({id:cI>=0?hdrStr(row[cI]):'',name:nm,grade:g,sec:c,status,raw:Array.from({length:last+1},(_,k)=>row[qStart+k])});}
+ return{students,grades:[...grades],last,nCols,ignored};}
+function detectGrade(grades,target){const set=new Set();grades.forEach(g=>{if(/متوسط/.test(g)&&/ثالث/.test(g))set.add('m3');else if(/سادس/.test(g))set.add('g6');else if(/ثالث/.test(g))set.add('g3');else set.add('x:'+g)});
+ if(!grades.length&&target){if(/المتوسط/.test(target))return 'm3';if(/السادس/.test(target)&&!/الثالث/.test(target))return 'g6';if(/الثالث/.test(target))return 'g3';}
+ if(set.size===1){const k=[...set][0];return k.startsWith('x:')?null:k;}
+ return set.size>1?'mixed':null;}
+function importWorkbook(wb,fname){const names=wb.SheetNames;const subs=[];
+ names.forEach(n=>{const m=n.trim().match(/^درجات[_\s]+(.+)$/);if(m)subs.push({sub:m[1].trim(),g:n});});
+ subs.sort((a,b)=>SUBJ_ORDER.indexOf(a.sub)-SUBJ_ORDER.indexOf(b.sub));
+ const gen={};if(names.includes('البيانات العامة')){wbAoa(wb,'البيانات العامة').forEach(row=>{if(!row)return;for(let c=0;c<row.length-1;c++){const l=hdrStr(row[c]);if(!l)continue;const v=hdrStr(row[c+1]);if(v)gen[l]=v;}});}
+ const parsed=[];subs.forEach(({sub,g})=>{const indName=names.find(n=>n.trim()===('مؤشرات_'+sub))||names.find(n=>n.trim()===('مؤشرات '+sub));
+  const indRows=indName?readIndSheet(wb,indName):[];const gs=readGradeSheet(wb,g,indRows);if(!gs)return;parsed.push({sub,indRows,gs});});
+ const withData=parsed.filter(p=>p.gs.students.length);
+ if(!withData.length){return {ok:false,msg:'تعرّفت المنصة على ملف تحليل المؤشرات، لكنه لا يحتوي على درجات طلاب مرصودة.'};}
+ const allGrades=[...new Set(withData.flatMap(p=>p.gs.grades))];
+ const gk=detectGrade(allGrades,gen['الصفوف المستهدفة']);
+ const multi=allGrades.length>1;
+ const hasReal=Object.keys(S.subjects).some(s=>S.subjects[s].students.length&&!S.subjects[s].demo);
+ if(hasReal&&!confirm('سيتم استبدال البيانات الحالية في المنصة ببيانات هذا الملف. هل تريد المتابعة؟'))return {ok:false,cancel:true};
+ if(gk==='g3'||gk==='g6'||gk==='m3')initGrade(gk);else{initGrade('other');S.info.otherGrade=allGrades.length?allGrades.join(' و '):(gen['الصفوف المستهدفة']||'صف آخر');}
+ const summary=[];
+ withData.forEach(({sub,indRows,gs})=>{
+  const inds=[];const unnamed=[];
+  for(let k=0;k<=gs.last;k++){const x=indRows[k];
+   if(x&&x.name)inds.push({q:x.q,name:x.name,domain:x.domain||'غير محدد',max:x.max,text:x.outcome||''});
+   else{inds.push({q:(x&&x.q)||('س'+(k+1)),name:'سؤال '+(k+1)+' (بدون مؤشر في الملف)',domain:'غير محدد',max:(x&&x.max)||1,text:''});unnamed.push(k+1);}}
+  const students=gs.students.map(s=>{const scores=inds.map((x,k)=>{const v=normNum(s.raw[k]);if(v==='FULL')return Number(x.max)||1;return typeof v!=='number'?null:v;});
+   const cls=multi&&s.grade?(s.grade+(s.sec?' - ':'')+s.sec):(s.sec||s.grade||'');return{id:s.id,name:s.name,cls,status:s.status,scores};});
+  S.subjects[sub]={indicators:inds,students,demo:false,plan:{},src:'file',notes:[]};
+  if(unnamed.length)S.subjects[sub].notes.push('توجد درجات في أعمدة أسئلة بلا مؤشر مكتوب في ورقة المؤشرات ('+unnamed.map(n=>'س'+n).join('، ')+')، فأُدرجت كأسئلة مستقلة حتى تُكتب مؤشراتها.');
+  if(gs.ignored&&gs.ignored.length)S.subjects[sub].notes.push('توجد درجات مسجلة في عمود '+(gs.ignored.map(n=>'س'+n).join('، '))+' دون مؤشر مكتوب له في ورقة المؤشرات، فلم تُحتسب كما يفعل ملف تحليل المؤشرات. إذا كان لهذا السؤال مؤشر فاكتبه في ورقة المؤشرات ثم أعد رفع الملف.');
+  if(!indRows.length)S.subjects[sub].notes.push('لم يُعثر على ورقة مؤشرات لهذه المادة.');
+  summary.push({sub,n:students.length,q:inds.length,u:new Set(inds.map(x=>x.name)).size});});
+ const foc=normNum(gen['حد غير المتقن / التركيز (<= )']);if(typeof foc==='number'&&foc>0){S.settings.focus=foc<=1?Math.round(foc*1000)/10:foc;if(S.settings.mid<S.settings.focus)S.settings.mid=S.settings.focus;}
+ const pol=gen['سياسة احتساب الغائب']||'';if(/صفر/.test(pol))S.settings.absent='zero';else if(/استثناء/.test(pol))S.settings.absent='exclude';
+ const ok=v=>v&&!/\.{3,}|…/.test(v)&&!/^(مدرسة|النطاق|التوصية العامة)\s*$/.test(v);
+ if(ok(gen['اسم المدرسة']))S.info.school=gen['اسم المدرسة'];
+ if(ok(gen['رقم المدرسة (الوزاري)']))S.info.schoolId=String(gen['رقم المدرسة (الوزاري)']).replace(/[0-9]/g,d=>AR[d]);
+ if(ok(gen['إدارة التعليم']))S.info.edu=gen['إدارة التعليم'];
+ if(ok(gen['عنوان الاختبار']))S.info.test=gen['عنوان الاختبار'];
+ if(ok(gen['العام الدراسي']))S.info.year=String(gen['العام الدراسي']).replace(/[0-9]/g,d=>AR[d]);
+ if(ok(gen['الفترة الدراسية']))S.info.term=gen['الفترة الدراسية'];
+ if(ok(gen['اسم مدير/ة المدرسة']))S.info.principal=gen['اسم مدير/ة المدرسة'];
+ if(ok(gen['اسم معدّ الملف / المنسق']))S.info.preparer=gen['اسم معدّ الملف / المنسق'];
+ S.current=summary[0].sub;S.cls='';S.importInfo={fname,summary,grades:allGrades,target:gen['الصفوف المستهدفة']||'',multi};
+ save();return {ok:true,summary};}
+function readFile(f){if(!f)return;const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+ if(isWorkbookFormat(wb)){const res=importWorkbook(wb,f.name);MAP=null;$('#mapCard').classList.add('hidden');if(res.ok){toast('تم استيراد ملف تحليل المؤشرات تلقائيًا');go('ana');}else if(!res.cancel)toast(res.msg);return;}
+ prepMap(wb,f.name)}catch(err){console.warn(err);toast('تعذرت قراءة الملف، تأكد أنه ملف إكسل أو ملف نصي صالح')}};r.readAsArrayBuffer(f);}
 function sheetInfo(wb,name){const aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:null,raw:true,blankrows:false});
  let hr=-1,best=-1;for(let r=0;r<Math.min(40,aoa.length);r++){const row=aoa[r]||[];const txt=row.filter(c=>typeof c==='string'&&c.trim()).length;const hasName=row.some(c=>typeof c==='string'&&/اسم|الاسم/.test(c));const sc=(hasName?100:0)+txt;if(txt>=2&&sc>best){best=sc;hr=r}}
  if(hr<0)hr=0;const hdr=(aoa[hr]||[]).map(hdrStr);const width=Math.max(hdr.length,...aoa.slice(hr+1,hr+60).map(r=>(r||[]).length));const headers=[];for(let i=0;i<width;i++)headers.push(hdr[i]||('عمود '+(i+1)));
@@ -223,7 +301,7 @@ function demoFor(sub){const d=S.subjects[sub];if(!d.indicators.length)d.indicato
  const diff=d.indicators.map(()=>.42+R()*.45);const cl=['١','٢','٣'];const st=[];let n=0;
  cl.forEach((c,ci)=>{const cnt=22+Math.floor(R()*6);const cb=[.08,0,-.1][ci];for(let i=0;i<cnt;i++){n++;const ab=R()<.05;const abil=(R()+R()+R())/3-.45+cb;
   st.push({id:'٤'+String(1000000+Math.floor(R()*8999999)).replace(/\d/g,x=>AR[x]),name:FN[Math.floor(R()*FN.length)]+' '+FN[Math.floor(R()*FN.length)]+' '+LN[Math.floor(R()*LN.length)],cls:c,status:ab?'غائب':'حاضر',scores:d.indicators.map((x,k)=>ab?null:(R()<diff[k]+abil*.9?Number(x.max)||1:0))});}});
- d.students=st;d.demo=true;d.plan={};return true;}
+ d.students=st;d.demo=true;d.plan={};d.notes=[];S.importInfo=null;return true;}
 
 /* ===== نموذج الرصد ===== */
 function rtl(wb){wb.Workbook=wb.Workbook||{};wb.Workbook.Views=[{RTL:true}];return wb;}
@@ -325,6 +403,6 @@ const dz=$('#drop');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,
 let rt,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const w=innerWidth;if((w<640)!==(lastW<640)&&['ana','cls','sum'].includes(view)){lastW=w;render()}lastW=w},300)});
 addEventListener('beforeprint',()=>{if(!$('#printArea').innerHTML)buildReport($('#printArea'));});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__DA={analyze,S:()=>S,go,demoFor,applyMap,prepMapWB:(wb,n)=>prepMap(wb,n),buildReport};
+window.__DA={importWorkbook,isWorkbookFormat,analyze,S:()=>S,go,demoFor,applyMap,prepMapWB:(wb,n)=>prepMap(wb,n),buildReport};
 render();
 })();

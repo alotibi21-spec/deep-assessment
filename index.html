@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة تحليل مؤشرات القياس المعمق</title>
+<meta name="description" content="منصة لتحليل مؤشرات القياس المعمق للصفوف الثالث والسادس الابتدائي والثالث المتوسط، تعمل على الجهاز دون رفع البيانات">
+<meta name="theme-color" content="#0a1f44">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+ <div class="brand">
+  <svg viewBox="0 0 64 64"><defs><linearGradient id="gg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#c9a227"/><stop offset="1" stop-color="#f3d77a"/></linearGradient></defs><path d="M32 3l24 9v18c0 15-10 26-24 31C18 56 8 45 8 30V12z" fill="#0a1f44" stroke="url(#gg)" stroke-width="3"/><rect x="19" y="34" width="6" height="12" rx="1.5" fill="url(#gg)"/><rect x="29" y="26" width="6" height="20" rx="1.5" fill="url(#gg)"/><rect x="39" y="18" width="6" height="28" rx="1.5" fill="url(#gg)"/></svg>
+  <div><h1><span>منصة تحليل مؤشرات القياس المعمق</span></h1><small id="hdrSchool">الثالث والسادس الابتدائي والثالث المتوسط</small></div>
+  <div class="sp"></div>
+ </div>
+ <nav class="tabs" id="tabs">
+  <button data-v="home" class="on">🏠 الرئيسية</button>
+  <button data-v="inds">📋 المؤشرات</button>
+  <button data-v="data">📥 رصد الدرجات</button>
+  <button data-v="ana">📊 التحليل</button>
+  <button data-v="stu">👤 الطلاب</button>
+  <button data-v="cls">🏫 الفصول</button>
+  <button data-v="plan">🩺 الخطة العلاجية</button>
+  <button data-v="sum">🧭 ملخص المدرسة</button>
+  <button data-v="rep">🖨️ التقرير والتصدير</button>
+ </nav>
+</header>
+<main>
+ <div class="demo" id="demoBar">⚠️ تنبيه: البيانات المعروضة في هذه المادة بيانات تجريبية للتجربة فقط، وليست نتائج حقيقية. امسحها وارفع ملف مدرستك قبل اعتماد أي تقرير.</div>
+ <div class="ctx" id="ctx">
+  <div class="chips" id="subjChips"></div>
+  <div class="row"><label class="f" style="margin:0">الفصل:</label><select id="clsFilter" style="width:auto;min-width:170px"></select></div>
+ </div>
+
+ <section class="view on" id="v-home">
+  <div class="hero"><h2>حلّل نتائج القياس المعمق في دقائق</h2><p>ارفع ملف الدرجات، وتحصل على نسب إتقان كل مؤشر ومجال، ومستوى كل طالب وفصل، والمؤشرات الأضعف مع خطة علاجية جاهزة للتعديل، وتقرير للطباعة وملف إكسل. كل البيانات تبقى على جهازك ولا تُرفع لأي خادم.</p></div>
+  <div class="card"><h2>🧾 بيانات المدرسة والاختبار</h2>
+   <div class="grid g3">
+    <div><label class="f">الصف المستهدف</label><select id="grade"><option value="g3">الصف الثالث الابتدائي</option><option value="g6">الصف السادس الابتدائي</option><option value="m3">الصف الثالث المتوسط</option><option value="other">صف آخر (مؤشرات يدخلها المستخدم)</option></select></div>
+    <div id="otherGradeBox" class="hidden"><label class="f">اسم الصف</label><input type="text" id="otherGrade" placeholder="مثال: الصف الخامس الابتدائي"></div>
+    <div><label class="f">اسم المدرسة</label><input type="text" data-i="school" placeholder="مدرسة ......."></div>
+    <div><label class="f">الرقم الوزاري</label><input type="text" data-i="schoolId" placeholder="......."></div>
+    <div><label class="f">إدارة التعليم</label><input type="text" data-i="edu" placeholder="الإدارة العامة للتعليم بمنطقة ......."></div>
+    <div><label class="f">عنوان الاختبار</label><input type="text" data-i="test"></div>
+    <div><label class="f">العام الدراسي</label><input type="text" data-i="year"></div>
+    <div><label class="f">الفصل الدراسي</label><input type="text" data-i="term"></div>
+    <div><label class="f">قائد المدرسة</label><input type="text" data-i="principal" placeholder="......."></div>
+    <div><label class="f">معدّ التقرير</label><input type="text" data-i="preparer" placeholder="......."></div>
+   </div>
+  </div>
+  <div class="card"><h2>⚙️ معايير الإتقان</h2>
+   <div class="grid g3">
+    <div><label class="f">متقن إذا كانت النسبة من (٪)</label><input type="number" id="sHigh" min="1" max="100"></div>
+    <div><label class="f">قريب من الإتقان إذا كانت من (٪)</label><input type="number" id="sMid" min="0" max="99"></div>
+    <div><label class="f">حد الدعم المكثف: أقل من أو يساوي (٪)</label><input type="number" id="sFocus" min="0" max="99"></div>
+    <div><label class="f">الطالب الغائب</label><select id="sAbsent"><option value="exclude">يُستثنى من المتوسطات</option><option value="zero">يُحتسب بدرجة صفر</option></select></div>
+   </div>
+   <p class="muted" id="levelsNote"></p>
+  </div>
+  <div class="card"><h2>🧭 خطوات العمل</h2>
+   <div class="steps">
+    <div class="step"><b>اختر الصف</b><br>تُحمَّل مؤشرات الرياضيات والقراءة والعلوم تلقائيًا، ويمكنك تعديلها.</div>
+    <div class="step"><b>راجع المؤشرات</b><br>تأكد من ترتيب الأسئلة ودرجاتها كما في الاختبار.</div>
+    <div class="step"><b>ارفع ملف الدرجات</b><br>إكسل أو ملف نصي مفصول بفواصل، أو نزّل النموذج الجاهز واملأه.</div>
+    <div class="step"><b>اطّلع على التحليل</b><br>المؤشرات والمجالات والطلاب والفصول والخطة العلاجية.</div>
+    <div class="step"><b>اطبع وصدّر</b><br>تقرير بخط كبير واضح، وملف إكسل من اليمين لليسار.</div>
+   </div>
+   <div class="row" style="margin-top:14px"><button class="btn" data-go="data">📥 ابدأ برصد الدرجات</button><button class="btn navy" id="demoAll">🧪 تجربة ببيانات تجريبية</button><button class="btn red sm" id="resetAll">🗑️ مسح كل البيانات</button></div>
+  </div>
+  <div class="credit">فكرة وتصميم<br>عضو الفريق التنفيذي بمحافظة الدوادمي – قطاع السر<br><span class="nm">عبدالله خالد العتيبي</span><br>للتواصل: <a href="https://wa.me/966504153442" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#25D366" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.5.7 4.8 2 6.8L3.2 29l6.8-2.1c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3z"/><path fill="#fff" d="M23.3 19.4c-.4-.2-2.3-1.1-2.6-1.3-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.2 1.5-.2.3-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3 0-.5 0-.7l-1.2-2.8c-.3-.7-.6-.6-.9-.6h-.7c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.2s1.4 3.7 1.6 4c.2.3 2.7 4.2 6.6 5.9 2.4 1 3.3 1.1 4.5.9.7-.1 2.3-.9 2.6-1.9.3-.9.3-1.7.2-1.9-.1-.1-.4-.2-.8-.4z"/></svg><span dir="ltr">0504153442</span></a></div>
+ </section>
+
+ <section class="view" id="v-inds">
+  <div class="card"><h2>📋 مؤشرات الاختبار</h2>
+   <p class="muted">كل صف يمثل سؤالًا. إذا تكرر المؤشر في أكثر من سؤال اكتبه بنفس النص ويُدمج تلقائيًا في التحليل.</p>
+   <div class="row" style="margin-bottom:10px"><button class="btn sm" id="addInd">➕ إضافة سؤال</button><button class="btn ghost sm" id="loadBank">↩️ استعادة مؤشرات الصف الافتراضية</button><button class="btn ghost sm" id="clearInds">مسح المؤشرات</button></div>
+   <div class="tw"><table><thead><tr><th>م</th><th>رقم السؤال</th><th style="min-width:260px">المؤشر</th><th style="min-width:180px">المجال</th><th>الدرجة القصوى</th><th style="min-width:260px">نص المؤشر الرسمي أو ناتج التعلم</th><th></th></tr></thead><tbody id="indBody"></tbody></table></div>
+   <p class="muted" id="indSum"></p>
+  </div>
+ </section>
+
+ <section class="view" id="v-data">
+  <div class="card"><h2>📥 رصد درجات المادة المختارة</h2>
+   <div class="drop" id="drop"><b>اسحب ملف الدرجات هنا أو اضغط للاختيار</b><br><span class="muted">يقبل ملفات الإكسل والملفات النصية المفصولة بفواصل. تتم القراءة على جهازك فقط.</span></div>
+   <input type="file" id="file" accept=".xlsx,.xls,.csv,.xlsm,.ods" class="hidden">
+   <div class="row" style="margin-top:12px"><button class="btn navy sm" id="tpl">⬇️ تنزيل نموذج الرصد لهذه المادة</button><button class="btn ghost sm" id="demoOne">🧪 بيانات تجريبية لهذه المادة</button><button class="btn red sm" id="clearData">مسح درجات هذه المادة</button></div>
+  </div>
+  <div class="card hidden" id="mapCard"><h2>🔗 مطابقة أعمدة الملف</h2>
+   <p class="muted">تعرّفت المنصة على الأعمدة تلقائيًا. راجع المطابقة وعدّل ما يلزم ثم اضغط «اعتماد البيانات».</p>
+   <div class="grid g3" id="mapTop"></div>
+   <div id="mapWarn"></div>
+   <h3>أعمدة الأسئلة والمؤشرات</h3>
+   <div class="tw" style="max-height:50vh"><table><thead><tr><th>م</th><th>المؤشر</th><th>العمود في الملف</th></tr></thead><tbody id="mapBody"></tbody></table></div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="applyMap">✅ اعتماد البيانات</button><button class="btn ghost sm" id="indsFromFile">بناء المؤشرات من عناوين الأعمدة</button><button class="btn ghost sm" id="cancelMap">إلغاء</button></div>
+   <h3>معاينة أول الصفوف</h3><div class="tw" style="max-height:260px" id="mapPrev"></div>
+  </div>
+  <div class="card"><h2>👥 الطلاب المرصودون</h2><div id="dataInfo"></div><div class="tw" id="dataTable"></div></div>
+ </section>
+
+ <section class="view" id="v-ana">
+  <div id="anaEmpty"></div>
+  <div id="anaBody">
+   <div class="kpis" id="kpis"></div>
+   <div class="grid g2">
+    <div class="card"><h2>🟢 أعلى المؤشرات أداءً</h2><div class="listcards" id="topInds"></div></div>
+    <div class="card"><h2>🔴 أقل المؤشرات أداءً</h2><div class="listcards" id="lowInds"></div></div>
+   </div>
+   <div class="card"><h2>📊 نسبة الإتقان لكل مؤشر</h2><div class="chartbox tall"><canvas id="chInd"></canvas></div><p class="muted" id="legendNote"></p></div>
+   <div class="grid g2">
+    <div class="card"><h2>🎯 توزيع الطلاب على المستويات</h2><div class="chartbox"><canvas id="chLvl"></canvas></div></div>
+    <div class="card"><h2>🧩 الإتقان حسب المجال</h2><div class="chartbox"><canvas id="chDom"></canvas></div></div>
+   </div>
+   <div class="card"><h2>📑 جدول المؤشرات التفصيلي</h2><div class="tw" id="indTable"></div></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-stu">
+  <div class="card"><h2>👤 نتائج الطلاب</h2>
+   <div class="row" style="margin-bottom:10px"><input type="text" id="stuSearch" placeholder="ابحث باسم الطالب أو رقمه" style="max-width:320px"><select id="stuLvl" style="width:auto"><option value="">كل المستويات</option><option value="1">متقن</option><option value="2">قريب من الإتقان</option><option value="3">غير متقن</option><option value="f">بحاجة لدعم مكثف</option><option value="0">غائب أو غير مرصود</option></select><select id="stuSort" style="width:auto"><option value="desc">الأعلى نسبة أولًا</option><option value="asc">الأقل نسبة أولًا</option><option value="name">حسب الاسم</option></select></div>
+   <p class="muted">اضغط على اسم الطالب لعرض أدائه في كل مؤشر.</p>
+   <div class="tw" id="stuTable"></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-cls">
+  <div class="card"><h2>🏫 مقارنة الفصول</h2><div class="chartbox"><canvas id="chCls"></canvas></div></div>
+  <div class="card"><h2>📋 ملخص الفصول</h2><div class="tw" id="clsTable"></div></div>
+  <div class="card"><h2>🌡️ خريطة إتقان المؤشرات حسب الفصل</h2><p class="muted" id="hmLegend"></p><div class="tw" id="heat"></div></div>
+ </section>
+
+ <section class="view" id="v-plan">
+  <div class="card"><h2>🩺 الخطة العلاجية للمؤشرات الأضعف</h2>
+   <p class="muted">تُقترح الإجراءات بصياغة عامة حسب المجال، وهي قابلة للتعديل وتُحفظ تلقائيًا وتظهر في التقرير.</p>
+   <div class="row" style="margin-bottom:10px"><label class="f" style="margin:0">المؤشرات المشمولة:</label><select id="planScope" style="width:auto"><option value="below">كل المؤشرات دون حد الإتقان</option><option value="5">أقل ٥ مؤشرات</option><option value="3">أقل ٣ مؤشرات</option></select></div>
+   <div class="tw" id="planTable"></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-sum">
+  <div class="card"><h2>🧭 ملخص المدرسة في جميع المواد</h2><div class="tw" id="sumTable"></div></div>
+  <div class="grid g2">
+   <div class="card"><h2>📊 متوسط الإتقان حسب المادة</h2><div class="chartbox"><canvas id="chSum"></canvas></div></div>
+   <div class="card"><h2>🎯 توزيع المستويات حسب المادة</h2><div class="chartbox"><canvas id="chSumLvl"></canvas></div></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-rep">
+  <div class="card"><h2>🖨️ التقرير والتصدير</h2>
+   <div class="grid g3">
+    <div><label class="f">نطاق التقرير</label><select id="repScope"><option value="cur">المادة المختارة</option><option value="all">جميع المواد المرصودة</option></select></div>
+    <div><label class="f">الفصل</label><select id="repCls"></select></div>
+   </div>
+   <div class="row" style="margin:10px 0"><label><input type="checkbox" id="rStu" checked> قائمة الطلاب</label><label><input type="checkbox" id="rCls" checked> مقارنة الفصول</label><label><input type="checkbox" id="rPlan" checked> الخطة العلاجية</label><label><input type="checkbox" id="rCh" checked> الرسوم البيانية</label></div>
+   <div class="row"><button class="btn" id="doPrint">🖨️ طباعة أو حفظ بصيغة مستند</button><button class="btn navy" id="doXlsx">📗 تصدير ملف إكسل</button><button class="btn ghost" id="doPrev">👁️ تحديث المعاينة</button></div>
+   <p class="muted">للحفظ بصيغة مستند اختر «حفظ كمستند» من نافذة الطباعة.</p>
+  </div>
+  <div class="card"><h2>👁️ معاينة التقرير</h2><div class="preview" id="repPrev"></div></div>
+ </section>
+</main>
+<footer>© ١٤٤٨هـ عبدالله خالد العتيبي – جميع الحقوق محفوظة، يُمنع النسخ أو إعادة النشر دون إذن</footer>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="banks.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

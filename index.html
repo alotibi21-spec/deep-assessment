@@ -152,7 +152,12 @@
  </section>
 
  <section class="view" id="v-fb">
-  <div class="card" id="fbEmpty"><h2>📝 تقرير التغذية الراجعة</h2><p class="muted">يُنشأ تقرير التغذية الراجعة من عضو الفريق التنفيذي إلى قيادة المدرسة تلقائيًا بعد رفع ملف تحليل المؤشرات للمدرسة وتحليله. لم تُرفع بيانات مدرسة بعد، فضلًا ارفع الملف أولًا من تبويب «رصد الدرجات».</p><div class="row"><button class="btn" data-go="data">📥 رصد الدرجات</button></div></div>
+  <div class="card" id="fbSigner"><h2>✍️ بيانات عضو الفريق التنفيذي</h2><p class="muted">اكتب اسم عضو الفريق التنفيذي وأرفق صورة توقيعه، ليظهرا في تقرير التغذية الراجعة. يُحفظان على هذا الجهاز ويمكن تعديلهما في أي وقت.</p>
+   <div class="grid g2">
+    <div><label class="f" for="fbName">اسم عضو الفريق التنفيذي</label><input type="text" id="fbName" placeholder="اكتب الاسم هنا" autocomplete="off"></div>
+    <div><label class="f">صورة التوقيع</label><div class="row fb-sigtools"><label class="btn" for="fbSigFile" id="fbSigLbl">🖊️ إرفاق صورة التوقيع</label><button type="button" class="btn red sm hidden" id="fbSigDel">🗑️ إزالة التوقيع</button></div><input type="file" id="fbSigFile" class="sr-file" accept="image/*" aria-label="إرفاق صورة التوقيع"><div class="fb-sigprev hidden" id="fbSigPrev"><img id="fbSigImg" alt="معاينة التوقيع المرفق"></div><p class="muted" id="fbSigNote">لم يُرفق توقيع بعد، وسيبقى مكان التوقيع في التقرير فارغًا.</p></div>
+   </div></div>
+  <div class="card" id="fbEmpty"><h2>📝 تقرير التغذية الراجعة</h2><p class="muted">يُنشأ تقرير التغذية الراجعة من عضو الفريق التنفيذي إلى قيادة المدرسة تلقائيًا بعد رفع ملف تحليل المؤشرات للمدرسة وتحليله. لم تُرفع بيانات مدرسة بعد، يرجى رفع الملف أولًا من تبويب «رصد الدرجات».</p><div class="row"><button class="btn" data-go="data">📥 رصد الدرجات</button></div></div>
   <div class="card hidden" id="fbTools"><h2>📝 تقرير التغذية الراجعة من عضو الفريق التنفيذي</h2><p class="muted">أُنشئ التقرير تلقائيًا من نتائج الملف المرفوع. يمكنك تعديل أي نص في التقرير قبل الطباعة بالضغط عليه.</p><div class="row"><button class="btn" id="fbPrint">🖨️ طباعة التقرير أو حفظه بصيغة PDF</button><button class="btn ghost" id="fbRefresh">🔄 تحديث التقرير من النتائج</button></div><p class="muted">للحفظ بصيغة PDF اختر «حفظ بتنسيق PDF» من نافذة الطباعة.</p></div>
   <div class="fb-wrap"><div class="fb-doc" id="fbDoc" dir="rtl"></div></div>
  </section>

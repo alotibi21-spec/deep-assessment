@@ -199,3 +199,12 @@ footer{text-align:center;font-size:.8rem;color:var(--gray);padding:12px 10px 22p
  .fb-sec,.fb-rt,.fb-head,.fb-title{break-after:avoid}
  .fb-kv tr,.fb-tb tr{break-inside:avoid}
 }
+
+/* بيانات عضو الفريق التنفيذي في تقرير التغذية الراجعة */
+.fb-sigtools{align-items:center;margin-top:2px}
+label.btn{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fb-sigprev{margin-top:8px;border:1px dashed #b9cbe4;border-radius:12px;padding:6px;background:#fff;display:inline-block}
+.fb-sigprev img{max-height:80px;max-width:220px;display:block}
+.fb-sg .blank{display:inline-block;min-width:170px;border-bottom:1px dotted #555;height:1.1em;vertical-align:bottom}
+.fb-kv .blank{display:inline-block;min-width:150px;border-bottom:1px dotted #555;height:1em;vertical-align:bottom}
+.fb-sg .sigspace{height:78px}

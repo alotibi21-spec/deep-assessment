@@ -46,10 +46,49 @@ function collect(){
  return {rows,sorted,overall,studentsAll:[...ids.values()],st,I:S.info};
 }
 
+/* ===== اسم عضو الفريق التنفيذي والتوقيع (إدخال يدوي، يُحفظ على الجهاز) ===== */
+const SIGKEY='deepfb_signer_v1';
+let SG={name:'',sig:''};
+try{const o=JSON.parse(localStorage.getItem(SIGKEY)||'{}');SG.name=String(o.name||'');SG.sig=String(o.sig||'');}catch(e){}
+function saveSG(){try{localStorage.setItem(SIGKEY,JSON.stringify(SG));return true;}catch(e){alert('تعذر حفظ التوقيع على الجهاز، قد تكون المساحة ممتلئة. جرّب صورة أصغر.');return false;}}
+const BLANK='<span class="blank">&nbsp;</span>';
+function signerName(){return String(SG.name||'').trim();}
+function applySigner(){
+ const nm=signerName();
+ const kvEl=$('#fbDoc [data-fb="kvname"]');
+ if(kvEl)kvEl.innerHTML=(nm?P(nm)+' <span class="pn">–</span> ':'')+'عضو الفريق التنفيذي بمحافظة الدوادمي <span class="pn">–</span> قطاع السر';
+ const nmEl=$('#fbDoc [data-fb="sgname"]');
+ if(nmEl)nmEl.innerHTML=nm?P(nm):BLANK;
+ const box=$('#fbDoc [data-fb="sigimg"]');
+ if(box)box.innerHTML=SG.sig?'<img src="'+SG.sig+'" alt="التوقيع">':'<div class="sigspace"></div>';
+}
+function syncSignerUI(){
+ const n=$('#fbName');if(n&&document.activeElement!==n)n.value=SG.name||'';
+ const has=!!SG.sig;
+ $('#fbSigPrev').classList.toggle('hidden',!has);
+ if(has)$('#fbSigImg').src=SG.sig;else $('#fbSigImg').removeAttribute('src');
+ $('#fbSigDel').classList.toggle('hidden',!has);
+ $('#fbSigLbl').textContent=has?'🔁 استبدال صورة التوقيع':'🖊️ إرفاق صورة التوقيع';
+ $('#fbSigNote').textContent=has?'التوقيع المرفق يظهر فوق كلمة «التوقيع» في آخر التقرير وفي الطباعة.':'لم يُرفق توقيع بعد، وسيبقى مكان التوقيع في التقرير فارغًا.';
+}
+/* تصغير صورة التوقيع لتوفير مساحة الحفظ */
+function shrinkImage(file,cb){
+ const rd=new FileReader();
+ rd.onerror=()=>cb(null);
+ rd.onload=()=>{const img=new Image();
+  img.onerror=()=>cb(null);
+  img.onload=()=>{const mx=700,k=Math.min(1,mx/Math.max(img.width,img.height));
+   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   try{cb(c.toDataURL('image/png'));}catch(e){cb(String(rd.result));}};
+  img.src=String(rd.result);};
+ rd.readAsDataURL(file);
+}
+
 /* ===== بناء نص التقرير ===== */
 function buildFeedback(){
  const C=collect();const host=$('#fbDoc');
- if(!C){host.innerHTML='';$('#fbEmpty').classList.remove('hidden');$('#fbTools').classList.add('hidden');return false;}
+ if(!C){host.innerHTML='';syncSignerUI();$('#fbEmpty').classList.remove('hidden');$('#fbTools').classList.add('hidden');return false;}
  $('#fbEmpty').classList.add('hidden');$('#fbTools').classList.remove('hidden');
  const {rows,sorted,overall,st,I}=C;
  const school=clean(I.school), grade=gradeName(), test=clean(I.test)||'القياس المعمق', term=clean(I.term), year=clean(I.year);
@@ -84,7 +123,7 @@ function buildFeedback(){
  h+=kv('المواد',P(joinAr(rows.map(o=>o.s))));
  if(principal)h+=kv('مدير المدرسة',P(principal));
  h+=kv('مصدر النتائج','تحليل ملف المدرسة المرفوع في منصة تحليل مؤشرات القياس المعمق');
- h+=kv('معدّ التغذية الراجعة','عبدالله خالد العتيبي <span class="pn">–</span> عضو الفريق التنفيذي بمحافظة الدوادمي <span class="pn">–</span> قطاع السر');
+ h+=kv('معدّ التغذية الراجعة','<span data-fb="kvname"></span>');
  h+=kv('تاريخ التقرير',P(date));
  h+='</tbody></table>';
 
@@ -195,9 +234,10 @@ function buildFeedback(){
  h+='<p>'+ev+'</p>';
 
  // التوقيع
- h+='<div class="fb-sign"><div class="fb-sg"><div>معدّ التغذية الراجعة</div><div class="nm">عبدالله خالد العتيبي</div><div>عضو الفريق التنفيذي بمحافظة الدوادمي <span class="pn">–</span> قطاع السر</div><div>التاريخ<span class="pn">:</span> '+P(date)+'</div><div>التوقيع<span class="pn">:</span></div><img src="assets/signature.png" alt="التوقيع"></div></div>';
+ h+='<div class="fb-sign"><div class="fb-sg"><div>معدّ التغذية الراجعة</div><div class="nm" data-fb="sgname"></div><div>عضو الفريق التنفيذي بمحافظة الدوادمي <span class="pn">–</span> قطاع السر</div><div>التاريخ<span class="pn">:</span> '+P(date)+'</div><div data-fb="sigimg"></div><div>التوقيع<span class="pn">:</span></div></div></div>';
  h+='<div class="fb-foot">© ١٤٤٨هـ عبدالله خالد العتيبي <span class="pn">–</span> جميع الحقوق محفوظة، يُمنع النسخ أو إعادة النشر دون إذن</div></div>';
  host.innerHTML=h;host.setAttribute('contenteditable','true');host.setAttribute('spellcheck','false');
+ applySigner();syncSignerUI();
  return true;
 }
 
@@ -205,6 +245,14 @@ function printFeedback(){if(!buildFeedback()){return;}const pa=$('#printArea');p
  const imgs=Array.from(pa.querySelectorAll('img'));Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>setTimeout(()=>window.print(),150));}
 addEventListener('afterprint',()=>{if(document.body.classList.contains('fb-printing')){document.body.classList.remove('fb-printing');const pa=$('#printArea');pa.innerHTML='';pa.classList.remove('fbprint');}});
 addEventListener('beforeprint',()=>{if(!document.body.classList.contains('fb-printing')&&$('#v-fb').classList.contains('on')&&$('#fbDoc').innerHTML){const pa=$('#printArea');pa.innerHTML='<div class="fb-doc">'+$('#fbDoc').innerHTML+'</div>';document.body.classList.add('fb-printing');}});
+
+
+/* أحداث خانة الاسم وإرفاق التوقيع */
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='fbName'){SG.name=e.target.value;saveSG();applySigner();}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='fbSigFile')return;const f=t.files&&t.files[0];if(!f)return;
+ if(!/^image\//.test(f.type||'')&&!/\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name||'')){alert('يرجى اختيار ملف صورة للتوقيع.');t.value='';return;}
+ shrinkImage(f,d=>{t.value='';if(!d){alert('تعذرت قراءة صورة التوقيع، جرّب صورة أخرى.');return;}const old=SG.sig;SG.sig=d;if(!saveSG()){SG.sig=old;return;}applySigner();syncSignerUI();});});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#fbSigDel');if(!t)return;SG.sig='';saveSG();applySigner();syncSignerUI();});
 
 window.__FB={build:buildFeedback,print:printFeedback,collect};
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.v==='fb'||t.dataset.go==='fb'){setTimeout(buildFeedback,0);}if(t.id==='fbPrint')printFeedback();if(t.id==='fbRefresh'){buildFeedback();}});

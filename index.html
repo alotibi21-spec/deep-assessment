@@ -26,6 +26,7 @@
   <button data-v="cls">🏫 الفصول</button>
   <button data-v="plan">🩺 الخطة العلاجية</button>
   <button data-v="sum">🧭 ملخص المدرسة</button>
+  <button data-v="fb">📝 تقرير التغذية الراجعة</button>
   <button data-v="rep">🖨️ التقرير والتصدير</button>
  </nav>
 </header>
@@ -150,6 +151,12 @@
   </div>
  </section>
 
+ <section class="view" id="v-fb">
+  <div class="card" id="fbEmpty"><h2>📝 تقرير التغذية الراجعة</h2><p class="muted">يُنشأ تقرير التغذية الراجعة من عضو الفريق التنفيذي إلى قيادة المدرسة تلقائيًا بعد رفع ملف تحليل المؤشرات للمدرسة وتحليله. لم تُرفع بيانات مدرسة بعد، فضلًا ارفع الملف أولًا من تبويب «رصد الدرجات».</p><div class="row"><button class="btn" data-go="data">📥 رصد الدرجات</button></div></div>
+  <div class="card hidden" id="fbTools"><h2>📝 تقرير التغذية الراجعة من عضو الفريق التنفيذي</h2><p class="muted">أُنشئ التقرير تلقائيًا من نتائج الملف المرفوع. يمكنك تعديل أي نص في التقرير قبل الطباعة بالضغط عليه.</p><div class="row"><button class="btn" id="fbPrint">🖨️ طباعة التقرير أو حفظه بصيغة PDF</button><button class="btn ghost" id="fbRefresh">🔄 تحديث التقرير من النتائج</button></div><p class="muted">للحفظ بصيغة PDF اختر «حفظ بتنسيق PDF» من نافذة الطباعة.</p></div>
+  <div class="fb-wrap"><div class="fb-doc" id="fbDoc" dir="rtl"></div></div>
+ </section>
+
  <section class="view" id="v-rep">
   <div class="card"><h2>🖨️ التقرير والتصدير</h2>
    <div class="grid g3">
@@ -170,5 +177,6 @@
 <script src="vendor/chart.umd.min.js"></script>
 <script src="banks.js"></script>
 <script src="app.js"></script>
+<script src="feedback.js"></script>
 </body>
 </html>

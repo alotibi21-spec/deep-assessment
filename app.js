@@ -158,7 +158,7 @@ function renderSum(){const rows=subjList().map(s=>({s,A:analyze(s)})).filter(o=>
  barChart('chSum',rows.map(o=>o.s),rows.map(o=>o.A.avg));
  kill('chSumLvl');charts.chSumLvl=new Chart($('#chSumLvl'),{type:'bar',data:{labels:rows.map(o=>o.s),datasets:[['متقن',1,C.ok],['قريب من الإتقان',2,C.mid],['غير متقن',3,C.bad]].map(([l,i,c])=>({label:l,data:rows.map(o=>o.A.levels[i]),backgroundColor:c,borderRadius:6}))},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom',rtl:true},tooltip:{rtl:true}},scales:{x:{stacked:true,reverse:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>nf(v,0)}}}}});}
 
-function render(){renderCtx();({home:renderHome,inds:renderInds,data:renderData,ana:renderAna,stu:renderStu,cls:renderCls,plan:renderPlan,sum:renderSum,rep:renderRepUI})[view]();}
+function render(){renderCtx();const f=({home:renderHome,inds:renderInds,data:renderData,ana:renderAna,stu:renderStu,cls:renderCls,plan:renderPlan,sum:renderSum,rep:renderRepUI,fb:function(){if(window.__FB)window.__FB.build();}})[view];if(f)f();}
 function go(v){view=v;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));render();scrollTo({top:0,behavior:'smooth'});}
 
 /* ===== قراءة الملفات ===== */

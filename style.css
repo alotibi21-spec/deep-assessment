@@ -138,8 +138,8 @@ footer{text-align:center;font-size:.8rem;color:var(--gray);padding:12px 10px 22p
 .rep .rcredit.team{margin-top:4px;border-top:0;padding-top:0}
 
 /* ===== تقرير التغذية الراجعة ===== */
-@font-face{font-family:'Mohanad';src:url('fonts/AL-Mohanad.ttf') format('truetype');font-weight:400;font-display:swap}
-@font-face{font-family:'Mohanad';src:url('fonts/AL-Mohanad Bold.ttf') format('truetype');font-weight:700 900;font-display:swap}
+@font-face{font-family:'Mohanad';src:url('fonts/AL-Mohanad.ttf?v=7') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Mohanad';src:url('fonts/AL-Mohanad Bold.ttf?v=7') format('truetype');font-weight:700 900;font-display:swap}
 .fb-wrap{display:flex;justify-content:center}
 .fb-doc{direction:rtl;width:100%;max-width:210mm;background:#fff;color:#1b1b1b;font-family:'Mohanad','Tajawal',sans-serif;font-size:17.5px;line-height:1.9;padding:14mm 14mm 12mm;border:1px solid #d3d8e0;box-shadow:0 2px 10px rgba(10,31,68,.08);box-sizing:border-box}
 .fb-doc:empty{display:none}
@@ -184,8 +184,10 @@ footer{text-align:center;font-size:.8rem;color:var(--gray);padding:12px 10px 22p
 .fb-foot{margin-top:18px;border-top:2px solid #c9a227;padding-top:6px;text-align:center;font-size:.8em;color:#555}
 @media (max-width:640px){
  .fb-doc{padding:16px 12px;font-size:16.5px}
- .fb-logo{width:84px}
- .fb-head{gap:8px}
+ .fb-logo{width:72px}
+ .fb-head{flex-direction:column-reverse;align-items:center;gap:6px}
+ .fb-hl{width:100%;text-align:center}
+ .fb-hl div{white-space:nowrap}
  .fb-kv th{width:36%}
  .fb-tb{font-size:.86em}
  .fb-tb th,.fb-tb td{padding:5px 3px}

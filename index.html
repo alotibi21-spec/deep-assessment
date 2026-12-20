@@ -30,6 +30,7 @@
  </nav>
 </header>
 <main>
+ <input type="file" id="file" class="sr-file" aria-label="اختيار ملف الدرجات">
  <div class="demo imp" id="impBar"></div>
  <div class="demo" id="demoBar">⚠️ تنبيه: البيانات المعروضة في هذه المادة بيانات تجريبية للتجربة فقط، وليست نتائج حقيقية. امسحها وارفع ملف مدرستك قبل اعتماد أي تقرير.</div>
  <div class="ctx" id="ctx">
@@ -87,8 +88,7 @@
 
  <section class="view" id="v-data">
   <div class="card"><h2>📥 رصد درجات المادة المختارة</h2>
-   <div class="drop" id="drop"><b>اسحب ملف الدرجات هنا أو اضغط للاختيار</b><br><span class="muted">ارفع ملف تحليل المؤشرات كاملًا فتُستورد جميع المواد ومؤشراتها تلقائيًا دون مطابقة يدوية، أو ارفع ملف درجات للمادة المختارة. يقبل ملفات الإكسل والملفات النصية المفصولة بفواصل، وتتم القراءة على جهازك فقط.</span></div>
-   <input type="file" id="file" accept=".xlsx,.xls,.csv,.xlsm,.ods" class="hidden">
+   <label class="drop" id="drop" for="file"><b>اسحب ملف الدرجات هنا أو اضغط للاختيار</b><br><span class="muted">ارفع ملف تحليل المؤشرات كاملًا فتُستورد جميع المواد ومؤشراتها تلقائيًا دون مطابقة يدوية، أو ارفع ملف درجات للمادة المختارة. يقبل ملفات الإكسل والملفات النصية المفصولة بفواصل، وتتم القراءة على جهازك فقط.</span><br><span class="btn" style="margin-top:12px">📂 اختيار ملف الإكسل من الجهاز</span></label>
    <div class="row" style="margin-top:12px"><button class="btn navy sm" id="tpl">⬇️ تنزيل نموذج الرصد لهذه المادة</button><button class="btn ghost sm" id="demoOne">🧪 بيانات تجريبية لهذه المادة</button><button class="btn red sm" id="clearData">مسح درجات هذه المادة</button></div>
   </div>
   <div class="card hidden" id="mapCard"><h2>🔗 مطابقة أعمدة الملف</h2>

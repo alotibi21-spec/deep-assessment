@@ -241,7 +241,7 @@ function importWorkbook(wb,fname){const names=wb.SheetNames;const subs=[];
  if(ok(gen['اسم معدّ الملف / المنسق']))S.info.preparer=gen['اسم معدّ الملف / المنسق'];
  S.current=summary[0].sub;S.cls='';S.importInfo={fname,summary,grades:allGrades,target:gen['الصفوف المستهدفة']||'',multi};
  save();return {ok:true,summary};}
-function readFile(f){if(!f)return;const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+function readFile(f){if(!f)return;if(!f.size){toast('الملف فارغ أو لم يكتمل تنزيله على الجهاز');return;}const r=new FileReader();r.onerror=()=>toast('تعذرت قراءة الملف من الجهاز، احفظه في تطبيق الملفات ثم أعد المحاولة');r.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
  if(isWorkbookFormat(wb)){const res=importWorkbook(wb,f.name);MAP=null;$('#mapCard').classList.add('hidden');if(res.ok){toast('تم استيراد ملف تحليل المؤشرات تلقائيًا');go('ana');}else if(!res.cancel)toast(res.msg);return;}
  prepMap(wb,f.name)}catch(err){console.warn(err);toast('تعذرت قراءة الملف، تأكد أنه ملف إكسل أو ملف نصي صالح')}};r.readAsArrayBuffer(f);}
 function sheetInfo(wb,name){const aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:null,raw:true,blankrows:false});
@@ -369,7 +369,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a,[data-g
   case 'addInd':{const d=cur();d.indicators.push({q:'س'+(d.indicators.length+1),name:'',domain:'',max:1,text:''});d.students.forEach(s=>s.scores.push(null));save();renderInds();break;}
   case 'loadBank':if(!bank(S.current).length){toast('لا توجد مؤشرات افتراضية لهذه المادة في هذا الصف');break;}if(confirm('ستُستبدل مؤشرات '+S.current+' بالمؤشرات الافتراضية للصف وتُمسح درجاتها. هل تريد المتابعة؟')){const d=cur();d.indicators=fromBank(S.current);d.students=[];d.demo=false;d.plan={};save();render();}break;
   case 'clearInds':if(confirm('مسح جميع مؤشرات '+S.current+' ودرجاتها؟')){const d=cur();d.indicators=[];d.students=[];d.plan={};d.demo=false;save();render();}break;
-  case 'drop':$('#file').click();break;
   case 'tpl':template();break;
   case 'demoOne':if(cur().students.length&&!cur().demo&&!confirm('ستُستبدل درجات '+S.current+' الحالية ببيانات تجريبية. هل تريد المتابعة؟'))break;if(demoFor(S.current)){save();toast('تم تحميل بيانات تجريبية لمادة '+S.current);go('ana');}else toast('أضف المؤشرات أولًا');break;
   case 'demoAll':if(subjList().some(s=>S.subjects[s]&&S.subjects[s].students.length&&!S.subjects[s].demo)&&!confirm('ستُستبدل الدرجات الحالية ببيانات تجريبية. هل تريد المتابعة؟'))break;subjList().forEach(s=>{if(!S.subjects[s])S.subjects[s]=blankSubj();demoFor(s)});S.cls='';save();toast('تم تحميل بيانات تجريبية للتجربة');go('ana');break;
@@ -379,7 +378,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a,[data-g
   case 'doPrint':doPrint();break;case 'doXlsx':doXlsx();break;case 'doPrev':buildReport($('#repPrev'));break;}
 });
 document.addEventListener('change',e=>{const t=e.target;
- if(t.id==='file'){readFile(t.files[0]);t.value='';return;}
+ if(t.id==='file'){const f=t.files&&t.files[0];if(f)readFile(f);setTimeout(()=>{t.value='';},0);return;}
  if(t.id==='grade'){const g=t.value;const has=subjList().some(s=>S.subjects[s]&&S.subjects[s].students.length);if(has&&!confirm('تغيير الصف يمسح المؤشرات والدرجات الحالية. هل تريد المتابعة؟')){t.value=S.grade;return;}initGrade(g);save();render();toast('تم تحميل مؤشرات '+gradeName());return;}
  if(t.id==='clsFilter'){S.cls=t.value;save();render();return;}
  if(t.id==='sAbsent'){S.settings.absent=t.value;save();renderHome();return;}
